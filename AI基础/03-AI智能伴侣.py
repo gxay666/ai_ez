@@ -1,0 +1,57 @@
+import os
+from openai import OpenAI
+import streamlit as st
+
+#设置页面
+st.set_page_config(
+    page_title="AI智能伴侣",
+    page_icon="🤖",
+    #布局
+    layout="wide",
+    #控制侧边栏状态
+    initial_sidebar_state="expanded",
+    menu_items={}
+)
+
+#标题
+st.title("AI智能伴侣")
+
+#初始化聊天信息
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+#展示聊天信息
+for message in st.session_state.messages:
+    st.chat_message(message["role"]).write(message["content"])
+
+#系统提示
+system_prompt = "You are a helpful assistant"
+#创建与AI大模型交互的客户端
+client = OpenAI(api_key=os.environ.get('DEEPSEEK_API_KEY'),base_url="https://api.deepseek.com")
+
+#消息输入框
+prompt = st.chat_input("请输入你的问题")
+if prompt:
+    st.chat_message("user").write(prompt)
+    print("正在思考中...", prompt)
+    #用户提示词
+    st.session_state.messages.append({"role": "user", "content": prompt})
+
+    #调用AI大模型接口
+    response = client.chat.completions.create(
+    model="deepseek-v4-pro",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            *st.session_state.messages
+        ],
+        stream=False,
+        reasoning_effort="high",
+        extra_body={"thinking": {"type": "enabled"}}
+    )
+
+    #输出结果
+    print("AI大模型思考完成,正在输出结果...")
+    print(response.choices[0].message.content)
+    st.chat_message("assistant").write(response.choices[0].message.content)
+    #将AI大模型的回答添加到聊天信息中
+    st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
