@@ -26,3 +26,22 @@ f = open("AI基础\\resource\\Claude-code-API.txt", "w", encoding="utf-8")
 
 with open("AI基础\\resource\\Claude-code-API.txt", "w", encoding="utf-8") as f:
     f.write("Hello, World!")
+
+
+
+#===============================json文件操作=========================
+import json
+
+object = {
+    "name": "Alice",
+    "age": 30,
+    "city": "New York",
+    "email": "alice@example.com"
+}
+
+with open("AI基础\\resource\\data.json", "w", encoding="utf-8") as f:
+    json.dump(object, f, ensure_ascii=False, indent=4)  
+
+with open("AI基础\\resource\\data.json", "r", encoding="utf-8") as f:
+    data = json.load(f)
+    print(data)
