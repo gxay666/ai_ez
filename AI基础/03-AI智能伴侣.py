@@ -44,14 +44,22 @@ if prompt:
             {"role": "system", "content": system_prompt},
             *st.session_state.messages
         ],
-        stream=False,
+        stream=True,
         reasoning_effort="high",
         extra_body={"thinking": {"type": "enabled"}}
     )
 
-    #输出结果
-    print("AI大模型思考完成,正在输出结果...")
-    print(response.choices[0].message.content)
-    st.chat_message("assistant").write(response.choices[0].message.content)
+    #输出结果（非流式）
+    #print("AI大模型思考完成,正在输出结果...")
+    #print(response.choices[0].message.content)
+    
+    #输出结果（流式）
+    response_message = st.empty()
+    full_response = ""
+    for chunk in response:
+        if chunk.choices[0].delta.content is not None:
+            full_response += chunk.choices[0].delta.content
+            response_message.chat_message("assistant").write(full_response)
+    
     #将AI大模型的回答添加到聊天信息中
-    st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
+    st.session_state.messages.append({"role": "assistant", "content": full_response})
