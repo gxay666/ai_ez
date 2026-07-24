@@ -20,12 +20,31 @@ st.title("AI智能伴侣")
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+#将用户的昵称和角色设定添加到聊天信息中
+if "nickname" not in st.session_state:
+    st.session_state.nickname = "xiaoming"
+if "character" not in st.session_state:
+    st.session_state.character = "一位AI智能伴侣,能够陪伴用户聊天、解答问题、提供建议和娱乐。你应该以友好、耐心和有趣的方式与用户互动。"
+
 #展示聊天信息
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message["content"])
 
 #系统提示
-system_prompt = "You are a helpful assistant"
+system_prompt = f"你是{st.session_state.nickname},你的角色设定是:{st.session_state.character}"
+#左侧侧边栏
+with st.sidebar:
+    #标题
+    st.subheader("AI智能伴侣")
+    #输入昵称
+    nickname = st.text_input("昵称",value=st.session_state.nickname,placeholder="请输入你的昵称")
+    if nickname:
+        st.session_state.nickname = nickname
+    #输入角色设定   
+    character = st.text_area("角色设定", value=st.session_state.character, placeholder="请输入角色设定")
+    if character:
+        st.session_state.character = character
+
 #创建与AI大模型交互的客户端
 client = OpenAI(api_key=os.environ.get('DEEPSEEK_API_KEY'),base_url="https://api.deepseek.com")
 
