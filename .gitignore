@@ -1,0 +1,10 @@
+# IDE
+.idea/
+
+# 虚拟环境
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

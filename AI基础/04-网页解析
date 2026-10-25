@@ -1,0 +1,12 @@
+from lxml import html
+
+#打开网页文件
+with open('./AI基础/resource/example.html', 'r', encoding='utf-8') as f:
+    content = f.read()
+
+#解析
+tree = html.fromstring(content) 
+
+#xpath提取网页标题
+title = tree.xpath('//title/text()')
+print(f"Title of the page: {title}")
